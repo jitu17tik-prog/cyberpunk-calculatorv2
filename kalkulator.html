@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Cyberpunk RGB Calculator</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: Arial, sans-serif;
+}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#050510;
+  overflow:hidden;
+}
+
+/* BACKGROUND RGB */
+body::before{
+  content:"";
+  position:absolute;
+  width:600px;
+  height:600px;
+  background:conic-gradient(
+    red,
+    orange,
+    yellow,
+    lime,
+    cyan,
+    blue,
+    magenta,
+    red
+  );
+  animation:spin 6s linear infinite;
+  filter:blur(120px);
+  opacity:0.5;
+}
+
+@keyframes spin{
+  100%{
+    transform:rotate(360deg);
+  }
+}
+
+/* KALKULATOR */
+.calculator{
+  position:relative;
+  width:340px;
+  padding:20px;
+  border-radius:25px;
+  background:rgba(10,10,20,0.85);
+  backdrop-filter:blur(10px);
+  border:2px solid rgba(255,255,255,0.1);
+  box-shadow:
+    0 0 20px cyan,
+    0 0 40px magenta;
+  z-index:1;
+}
+
+/* DISPLAY */
+.display{
+  width:100%;
+  height:75px;
+  border:none;
+  outline:none;
+  border-radius:15px;
+  padding:15px;
+  margin-bottom:20px;
+  font-size:30px;
+  text-align:right;
+  color:#00ffff;
+  background:#000814;
+  box-shadow:
+    inset 0 0 10px cyan,
+    0 0 10px cyan;
+}
+
+/* GRID BUTTON */
+.buttons{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+
+/* BUTTON */
+button{
+  height:65px;
+  border:none;
+  border-radius:15px;
+  font-size:22px;
+  cursor:pointer;
+  color:white;
+  background:#111827;
+  transition:0.15s;
+  box-shadow:
+    0 0 8px #00ffff55,
+    inset 0 0 5px #ffffff22;
+}
+
+button:hover{
+  transform:scale(1.08);
+  box-shadow:
+    0 0 15px cyan,
+    0 0 25px magenta;
+}
+
+button:active{
+  transform:scale(0.92);
+}
+
+/* OPERATOR */
+.operator{
+  background:#ff00ff22;
+  color:#ff66ff;
+}
+
+/* EQUAL */
+.equal{
+  background:#00ff9922;
+  color:#00ffcc;
+}
+
+/* CLEAR */
+.clear{
+  background:#ff003322;
+  color:#ff4d6d;
+}
+
+/* WATERMARK */
+.watermark{
+  margin-top:18px;
+  text-align:center;
+  font-size:13px;
+  font-weight:bold;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  animation:rgbText 5s linear infinite;
+}
+
+/* RGB TEXT */
+@keyframes rgbText{
+  0%{
+    color:red;
+    text-shadow:0 0 10px red;
+  }
+  20%{
+    color:orange;
+    text-shadow:0 0 10px orange;
+  }
+  40%{
+    color:lime;
+    text-shadow:0 0 10px lime;
+  }
+  60%{
+    color:cyan;
+    text-shadow:0 0 10px cyan;
+  }
+  80%{
+    color:magenta;
+    text-shadow:0 0 10px magenta;
+  }
+  100%{
+    color:red;
+    text-shadow:0 0 10px red;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+  <input type="text" id="display" class="display" disabled>
+
+  <div class="buttons">
+
+    <button class="clear" onclick="clearDisplay()">C</button>
+    <button class="operator" onclick="appendValue('/')">÷</button>
+    <button class="operator" onclick="appendValue('*')">×</button>
+    <button class="operator" onclick="appendValue('-')">−</button>
+
+    <button onclick="appendValue('7')">7</button>
+    <button onclick="appendValue('8')">8</button>
+    <button onclick="appendValue('9')">9</button>
+    <button class="operator" onclick="appendValue('+')">+</button>
+
+    <button onclick="appendValue('4')">4</button>
+    <button onclick="appendValue('5')">5</button>
+    <button onclick="appendValue('6')">6</button>
+    <button class="equal" onclick="calculate()">=</button>
+
+    <button onclick="appendValue('1')">1</button>
+    <button onclick="appendValue('2')">2</button>
+    <button onclick="appendValue('3')">3</button>
+    <button onclick="appendValue('0')">0</button>
+
+  </div>
+
+  <!-- WATERMARK -->
+  <div class="watermark">
+    Created by AHMAD FATKHUR ROZAQI
+  </div>
+
+</div>
+
+<script>
+
+const display = document.getElementById("display");
+
+/* SUARA */
+function playSound(){
+  const audio = new Audio(
+    "https://www.soundjay.com/buttons/sounds/button-16.mp3"
+  );
+  audio.volume = 0.2;
+  audio.play();
+}
+
+/* TAMBAH ANGKA */
+function appendValue(value){
+  playSound();
+  display.value += value;
+}
+
+/* CLEAR */
+function clearDisplay(){
+  playSound();
+  display.value = "";
+}
+
+/* HITUNG */
+function calculate(){
+  playSound();
+
+  try{
+    display.value = eval(display.value);
+  }catch{
+    display.value = "ERROR";
+  }
+}
+
+/* SUPPORT KEYBOARD */
+document.addEventListener("keydown",(e)=>{
+
+  const allowed = "0123456789+-*/.";
+
+  if(allowed.includes(e.key)){
+    appendValue(e.key);
+  }
+
+  if(e.key === "Enter"){
+    calculate();
+  }
+
+  if(e.key === "Backspace"){
+    display.value = display.value.slice(0,-1);
+  }
+
+  if(e.key.toLowerCase() === "c"){
+    clearDisplay();
+  }
+
+});
+
+</script>
+
+</body>
+</html>
